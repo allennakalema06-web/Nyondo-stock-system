@@ -28,24 +28,21 @@
 
 <div class="dashboard-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        {% if request.user.role == 'ADMIN' %}
-            {% include 'base/sidebar_admin.html' %}
-
-        {% elif request.user.role == 'MANAGER' %}
-            {% include 'base/sidebar_manager.html' %}
-
-        {% elif request.user.role == 'ATTENDANT' %}
-            {% include 'base/sidebar_attendant.html' %}
-        {% endif %}
-
-    </aside>
+    <!-- Role navigation -->
+    {% if request.user.role == 'ADMIN' %}
+        {% include 'base/sidebar_admin.html' %}
+    {% elif request.user.role == 'MANAGER' %}
+        {% include 'base/sidebar_manager.html' %}
+    {% elif request.user.role == 'ATTENDANT' %}
+        {% include 'base/sidebar_attendant.html' %}
+    {% endif %}
 
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
+        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="role-navigation">
+            <i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>
+        </button>
 
         {% block content %}
 
@@ -54,6 +51,29 @@
     </main>
 
 </div>
+<div class="navigation-overlay" aria-hidden="true"></div>
+<script>
+  (() => {
+    const sidebar = document.querySelector('.sidebar');
+    const toggle = document.querySelector('.mobile-menu-toggle');
+    const overlay = document.querySelector('.navigation-overlay');
+    if (!sidebar || !toggle || !overlay) return;
+    sidebar.id = 'role-navigation';
+    const close = () => {
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      toggle.setAttribute('aria-expanded', 'false');
+    };
+    toggle.addEventListener('click', () => {
+      const open = !sidebar.classList.contains('active');
+      sidebar.classList.toggle('active', open);
+      overlay.classList.toggle('active', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    overlay.addEventListener('click', close);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+  })();
+</script>
 
 </body>
 </html>
