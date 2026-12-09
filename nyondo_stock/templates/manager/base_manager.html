@@ -812,6 +812,43 @@
           grid-template-columns: 1fr !important;
         }
       }
+      /* Responsive behavior shared by every role page using this layout. */
+      body { overflow-x: hidden; }
+      .main { min-width: 0; }
+      button, .btn, input[type="submit"] { min-height: 44px; }
+      input, select, textarea { max-width: 100%; font-size: 16px; }
+      canvas, svg, img { max-width: 100%; }
+      @media (max-width: 768px) {
+        .sidebar { width: min(290px, 86vw); left: 0; transform: translateX(-105%); transition: transform .25s ease; z-index: 10001; overflow-y: auto; }
+        .sidebar.active { left: 0; transform: translateX(0); }
+        .main { width: 100%; padding: 14px; overflow-x: auto; }
+        .menu-toggle { position: sticky; top: 8px; z-index: 9000; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 14px; }
+        .topbar { flex-wrap: wrap; gap: 12px; }
+        .page-title { font-size: clamp(1.4rem, 6vw, 1.9rem); overflow-wrap: anywhere; }
+        .card, .sale-card, .table-container, .form-card { max-width: 100%; padding: 16px; }
+        .table-container, .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table:not(.receipt-table) { min-width: 620px; }
+        .receipt-table { min-width: 0; width: 100%; table-layout: fixed; }
+        .sale-layout { flex-direction: column; gap: 16px; }
+        .customer-inputs, .form-grid, .register-grid, .form-container { grid-template-columns: minmax(0, 1fr) !important; }
+        .item-row { flex-wrap: wrap; align-items: end; }
+        .item-row > * { min-width: 0; }
+        .search-box { width: 100%; max-width: 100%; }
+        .summary-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .overlay.active { display: block; position: fixed; inset: 0; z-index: 10000; }
+      }
+      @media (max-width: 430px) {
+        .main { padding: 12px; }
+        .summary-grid, .stats-grid { grid-template-columns: minmax(0, 1fr); }
+        .card, .sale-card, .table-container, .form-card { padding: 13px; }
+        .btn { width: auto; max-width: 100%; margin: 4px 0; }
+        .receipt-container, .receipt-page { width: 100%; min-width: 0; padding: 0; }
+        .receipt-card { width: 100%; max-width: 380px; padding: 16px; margin: 0 auto; }
+      }
+      @media print {
+        .menu-toggle, .overlay, .sidebar { display: none !important; }
+        .main { width: 100% !important; padding: 0 !important; overflow: visible !important; }
+      }
     </style>
   </head>
 
@@ -820,7 +857,7 @@
       {% include 'manager/partials/sidebar.html' %}
 
       <main class="main">
-        <button class="menu-toggle" onclick="toggleSidebar()">
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="manager-navigation" onclick="toggleSidebar()">
           <i class="fas fa-bars"></i>
         </button>
         {% if messages %}
@@ -844,12 +881,22 @@
         {% endif %} {% block content %} {% endblock %}
       </main>
     </div>
+    <div class="overlay" aria-hidden="true" onclick="toggleSidebar(false)"></div>
 
     <script>
-      function toggleSidebar() {
-        document.querySelector(".sidebar").classList.toggle("active");
-        document.querySelector(".overlay").classList.toggle("active");
+      function toggleSidebar(forceOpen) {
+        const sidebar = document.querySelector(".sidebar");
+        const overlay = document.querySelector(".overlay");
+        const toggle = document.querySelector(".menu-toggle");
+        if (!sidebar || !overlay || !toggle) return;
+        sidebar.id = "manager-navigation";
+        const open = typeof forceOpen === "boolean" ? forceOpen : !sidebar.classList.contains("active");
+        sidebar.classList.toggle("active", open);
+        overlay.classList.toggle("active", open);
+        toggle.setAttribute("aria-expanded", String(open));
       }
+      document.addEventListener("keydown", event => { if (event.key === "Escape") toggleSidebar(false); });
+      document.querySelectorAll(".sidebar .nav-item").forEach(link => link.addEventListener("click", () => toggleSidebar(false)));
       const messages = document.querySelectorAll(".alert-message");
 
       messages.forEach(function (message) {
